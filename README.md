@@ -133,6 +133,14 @@ The workflows in this repo give you a shell (`sshx` or `upterm`), a desktop (`VN
 - **macOS 13 runners removed June 8, 2026; macOS 14 retired November 2, 2026.** Use `macos-15` or `macos-26`.
 - **GitHub-hosted macOS capacity is tight.** Jobs can queue or fail with "runner not acquired"; retry or switch between `macos-15` and `macos-26`.
 
+## Troubleshooting
+
+- **"The job was not started because your account is locked due to a billing issue."** GitHub blocks Actions on the whole account until the billing issue is resolved, even for public repos. Check **Settings → Billing** (a failed payment method or an expired card can lock Actions).
+- **"The job was not acquired by Runner of type hosted" / long queue on macOS.** GitHub's macOS capacity is tight. Retry, or switch between `macos-15` and `macos-26` (or the `-intel` labels).
+- **VNC workflow fails with `NGROK_AUTH_TOKEN is required`.** Add the `NGROK_AUTH_TOKEN` repository secret.
+- **upterm session starts but nobody can connect.** Add an SSH key to your GitHub account, or set `limit_access_to_actor: false` (anyone with the session ID can then join).
+- **sshx URL never appears.** Check the job log for the install script error; the runner needs outbound HTTPS to `sshx.io`.
+
 ## Ways to connect
 
 See [CONNECT.md](CONNECT.md) for copy-paste commands and workflow details. Quick summary:
