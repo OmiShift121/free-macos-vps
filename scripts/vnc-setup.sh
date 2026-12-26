@@ -9,6 +9,9 @@
 #   VNC_PASSWORD       VNC-only password, max 8 chars (generated if unset)
 set -euo pipefail
 
+export PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}"
+export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_CLEANUP=1
+
 : "${NGROK_AUTH_TOKEN:?NGROK_AUTH_TOKEN is required}"
 
 if [[ -z "${VNC_USER_PASSWORD:-}" ]]; then
