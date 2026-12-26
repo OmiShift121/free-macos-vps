@@ -1,0 +1,34 @@
+name: macOS run command
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner label"
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
+          - macos-latest
+          - macos-15-intel
+          - macos-26-intel
+      command:
+        description: "Command to run on the macOS runner"
+        type: string
+        default: "sw_vers && uname -a && xcodebuild -version && df -h /"
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run command
+        env:
+          COMMAND: ${{ inputs.command }}
+        run: bash -c "$COMMAND"

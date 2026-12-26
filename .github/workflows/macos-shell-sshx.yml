@@ -1,0 +1,45 @@
+name: macOS shell (sshx)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner label (macos-15/26 = Apple Silicon, *-intel = Intel)"
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
+          - macos-latest
+          - macos-15-intel
+          - macos-26-intel
+      timeout_minutes:
+        description: "Job timeout in minutes (GitHub-hosted max is 360)"
+        type: number
+        default: 60
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System info
+        run: |
+          sw_vers
+          uname -a
+          sysctl -n machdep.cpu.brand_string || true
+          xcodebuild -version || true
+          df -h /
+
+      - name: Start sshx web terminal
+        env:
+          TERM: xterm-256color
+        run: |
+          echo "Open the https://sshx.io/... URL printed below in a browser."
+          echo "Anyone with the URL can join; cancel this run when you are done."
+          curl -sSf https://sshx.io/get | sh -s run

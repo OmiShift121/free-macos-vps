@@ -1,0 +1,52 @@
+name: macOS desktop (VNC)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner label (macos-15/26 = Apple Silicon, *-intel = Intel)"
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
+          - macos-latest
+          - macos-15-intel
+          - macos-26-intel
+      timeout_minutes:
+        description: "Job timeout in minutes (GitHub-hosted max is 360)"
+        type: number
+        default: 60
+
+permissions:
+  contents: read
+
+jobs:
+  desktop:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System info
+        run: |
+          sw_vers
+          uname -a
+          sysctl -n machdep.cpu.brand_string || true
+          xcodebuild -version || true
+          df -h /
+
+      - name: Enable VNC + ngrok tunnel
+        env:
+          NGROK_AUTH_TOKEN: ${{ secrets.NGROK_AUTH_TOKEN }}
+          VNC_USER_PASSWORD: ${{ secrets.VNC_USER_PASSWORD }}
+          VNC_PASSWORD: ${{ secrets.VNC_PASSWORD }}
+        run: bash scripts/vnc-setup.sh
+
+      - name: Keep job alive + shell via sshx
+        env:
+          TERM: xterm-256color
+        run: |
+          echo "VNC is up. Use the vnc:// address printed above."
+          echo "This sshx shell keeps the job alive and gives you a terminal for debugging."
+          curl -sSf https://sshx.io/get | sh -s run

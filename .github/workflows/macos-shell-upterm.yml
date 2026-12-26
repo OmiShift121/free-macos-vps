@@ -1,0 +1,61 @@
+name: macOS shell (upterm SSH)
+
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: "macOS runner label (macos-15/26 = Apple Silicon, *-intel = Intel)"
+        type: choice
+        default: macos-15
+        options:
+          - macos-15
+          - macos-26
+          - macos-latest
+          - macos-15-intel
+          - macos-26-intel
+      timeout_minutes:
+        description: "Job timeout in minutes (GitHub-hosted max is 360)"
+        type: number
+        default: 60
+      limit_access_to_actor:
+        description: "Only allow the GitHub user who triggered the run (recommended)"
+        type: boolean
+        default: true
+      limit_access_to_users:
+        description: "Comma-separated GitHub usernames allowed to connect (optional)"
+        type: string
+        default: ""
+      full_access:
+        description: "Allow VS Code Remote-SSH, scp/sftp, and port forwarding (needs limit access)"
+        type: boolean
+        default: false
+      wait_timeout_minutes:
+        description: "End the session if nobody connects after N minutes (0 = wait forever)"
+        type: number
+        default: 10
+
+permissions:
+  contents: read
+
+jobs:
+  shell:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: ${{ inputs.timeout_minutes }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System info
+        run: |
+          sw_vers
+          uname -a
+          sysctl -n machdep.cpu.brand_string || true
+          xcodebuild -version || true
+          df -h /
+
+      - name: Start upterm SSH session
+        uses: owenthereal/action-upterm@v2
+        with:
+          limit-access-to-actor: ${{ inputs.limit_access_to_actor }}
+          limit-access-to-users: ${{ inputs.limit_access_to_users }}
+          full-access: ${{ inputs.full_access }}
+          wait-timeout-minutes: ${{ inputs.wait_timeout_minutes }}
